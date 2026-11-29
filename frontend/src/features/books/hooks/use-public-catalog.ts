@@ -30,16 +30,6 @@ function errorMessage(error: unknown): string {
   return 'Gagal memuat katalog buku.';
 }
 
-function sortBooks(books: CatalogBook[], sortBy: PublicBookSort) {
-  if (sortBy !== 'title-asc' && sortBy !== 'title-desc') return books;
-
-  return [...books].sort((a, b) =>
-    sortBy === 'title-asc'
-      ? a.title.localeCompare(b.title, 'id')
-      : b.title.localeCompare(a.title, 'id')
-  );
-}
-
 export function usePublicCatalog({
   search,
   category,
@@ -71,7 +61,7 @@ export function usePublicCatalog({
       });
       if (requestId !== requestIdRef.current) return;
 
-      setBooks(sortBooks(response.data ?? [], sortBy));
+      setBooks(response.data ?? []);
       setTotal(response.meta?.total ?? 0);
       setTotalPages(response.meta?.totalPages ?? 1);
     } catch (loadError) {

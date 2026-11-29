@@ -38,7 +38,7 @@ export function getPublicBooks({
   const query = new URLSearchParams({
     page: String(page),
     limit: String(PUBLIC_PAGE_SIZE),
-    sortBy: sortBy === 'title-asc' || sortBy === 'title-desc' ? 'newest' : sortBy,
+    sortBy,
   });
 
   if (search?.trim()) query.set('search', search.trim());
