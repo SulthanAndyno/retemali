@@ -135,6 +135,7 @@ export const eventQuerySchema = z.object({
     .string()
     .transform((v) => v === "true")
     .optional(),
+  sortBy: z.enum(["eventDate", "createdAt"]).optional().default("eventDate"),
   search: z.string().max(100).trim().optional(),
 });
 
