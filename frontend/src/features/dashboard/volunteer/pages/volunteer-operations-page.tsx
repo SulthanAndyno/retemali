@@ -4,18 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useVolunteerDashboard } from '../hooks/use-volunteer-dashboard';
 import { useShiftClock } from '../hooks/use-shift-clock';
-import { useQuickCirculation } from '../hooks/use-quick-circulation';
-import { useTicketCheckIn } from '../hooks/use-ticket-check-in';
-import { useDonationVerification } from '../hooks/use-donation-verification';
 import { useHandoverNote } from '../hooks/use-handover-note';
 import { ActiveShiftCard } from '../components/active-shift-card';
 import { MetricGrid } from '../components/metric-grid';
-import { QuickCirculationCard } from '../components/quick-circulation-card';
-import { AttendanceCard } from '../components/attendance-card';
-import { PendingDonationsCard } from '../components/pending-donations-card';
 import { HandoverNoteCard } from '../components/handover-note-card';
 import { VolunteerToast } from '../components/volunteer-toast';
-import { TicketCredentialModal } from '@/features/events';
 import { VolunteerDashboardLoading } from '../components/volunteer-dashboard-loading';
 import { VolunteerDashboardError } from '../components/volunteer-dashboard-error';
 import { DEFAULT_SHIFT_LOCATION, DEFAULT_SHIFT_TYPE } from '../lib/volunteer-constants';
@@ -28,8 +21,6 @@ const EMPTY_METRICS: TodayMetrics = {
   borrowedToday: 0,
   returnedToday: 0,
   overdueCount: 0,
-  checkedInTickets: 0,
-  totalEventQuota: 0,
 };
 
 export function VolunteerOperationsPage() {
@@ -58,16 +49,13 @@ export function VolunteerOperationsPage() {
 
   useEffect(() => {
     if (error?.status === 401) {
-      router.replace('/login?next=%2Fdashboard%2Fvolunteer');
+      router.replace('/login?next=%2Fvolunteer%2Foperasional');
     } else if (error?.status === 403) {
       router.replace('/portal');
     }
   }, [error, router]);
 
   const clock = useShiftClock(activeShift, refresh);
-  const circulation = useQuickCirculation(refresh);
-  const ticket = useTicketCheckIn(refresh);
-  const donations = useDonationVerification(refresh);
   const note = useHandoverNote(activeShift?.shiftType ?? DEFAULT_SHIFT_TYPE);
 
   const handleToggleClock = async () => {
@@ -83,48 +71,6 @@ export function VolunteerOperationsPage() {
       wasClockedIn
         ? 'Shift selesai. Clock-Out berhasil dicatat!'
         : 'Selamat bertugas! Clock-In berhasil dicatat.'
-    );
-  };
-
-  const handleCirculationSubmit = async () => {
-    const { tab, memberCode, bookCode } = circulation;
-    const member = memberCode.trim();
-    const book = bookCode.trim();
-    const result = await circulation.submit();
-
-    if (!result.ok) {
-      showToast(result.message, 'error');
-      return;
-    }
-
-    showToast(
-      tab === 'checkout'
-        ? `Peminjaman buku ${book} untuk anggota ${member} BERHASIL!`
-        : `Pengembalian buku ${book} berhasil diterima!`
-    );
-  };
-
-  const handleTicketSubmit = async () => {
-    const code = ticket.code.trim();
-    const result = await ticket.submit();
-
-    showToast(
-      result.ok
-        ? `Presensi tiket ${code} berhasil diverifikasi!`
-        : result.message,
-      result.ok ? 'success' : 'error'
-    );
-  };
-
-  const handleVerifyDonation = async (id: string) => {
-    const donation = data?.pendingBookDonations.find((item) => item.id === id);
-    const result = await donations.verify(id);
-
-    showToast(
-      result.ok
-        ? `Batch donasi dari ${donation?.donorName ?? 'donatur'} telah diverifikasi & diterima!`
-        : result.message,
-      result.ok ? 'success' : 'error'
     );
   };
 
@@ -145,13 +91,6 @@ export function VolunteerOperationsPage() {
     <div className="space-y-3.5 text-slate-800">
       <VolunteerToast toast={toast} />
 
-      <TicketCredentialModal
-        open={Boolean(ticket.credential)}
-        credential={ticket.credential}
-        onClose={ticket.closeCredential}
-        onCopyCode={(code) => showToast(`Kode ${code} disalin.`, 'success')}
-      />
-
       {loading || isRedirecting ? (
         <VolunteerDashboardLoading />
       ) : error && !data ? (
@@ -170,33 +109,6 @@ export function VolunteerOperationsPage() {
           />
 
           <MetricGrid metrics={metrics} />
-
-          <QuickCirculationCard
-            tab={circulation.tab}
-            memberCode={circulation.memberCode}
-            bookCode={circulation.bookCode}
-            pending={circulation.pending}
-            onTabChange={circulation.setTab}
-            onMemberCodeChange={circulation.setMemberCode}
-            onBookCodeChange={circulation.setBookCode}
-            onSubmit={handleCirculationSubmit}
-          />
-
-          <AttendanceCard
-            event={data?.ongoingEventAttendance ?? null}
-            showTicketInput={ticket.showInput}
-            ticketCode={ticket.code}
-            ticketPending={ticket.pending}
-            onOpenTicketInput={ticket.openInput}
-            onTicketCodeChange={ticket.setCode}
-            onTicketSubmit={handleTicketSubmit}
-          />
-
-          <PendingDonationsCard
-            donations={data?.pendingBookDonations ?? []}
-            pendingId={donations.pendingId}
-            onVerify={handleVerifyDonation}
-          />
 
           <HandoverNoteCard
             content={note.content}

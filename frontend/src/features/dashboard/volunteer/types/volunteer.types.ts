@@ -5,7 +5,6 @@
 
 export type ShiftType = 'SHIFT_PAGI' | 'SHIFT_SIANG' | 'SHIFT_SORE' | 'SHIFT_MALAM';
 export type ShiftApproval = 'ONGOING' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
-export type ReturnCondition = 'GOOD' | 'MINOR_DAMAGE' | 'MAJOR_DAMAGE' | 'LOST';
 
 export interface VolunteerShiftUser {
   id: string;
@@ -31,8 +30,6 @@ export interface TodayMetrics {
   borrowedToday: number;
   returnedToday: number;
   overdueCount: number;
-  checkedInTickets: number;
-  totalEventQuota: number;
 }
 
 export interface OngoingEventAttendance {
@@ -76,22 +73,6 @@ export interface ClockInInput {
 export interface ClockOutInput {
   taskSummary: string;
   durationHours?: number;
-}
-
-export interface QuickCheckoutInput {
-  memberIdentifier: string;
-  bookIdentifier: string;
-  durationDays?: number;
-}
-
-export interface QuickReturnInput {
-  bookIdentifier: string;
-  returnCondition: ReturnCondition;
-}
-
-export interface VerifyBookDonationInput {
-  status: 'ACCEPTED' | 'REJECTED';
-  curationNote?: string;
 }
 
 export interface HandoverNoteInput {

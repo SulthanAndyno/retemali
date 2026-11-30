@@ -14,16 +14,16 @@ export function VolunteerActivitiesPage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Kegiatan Saya (Volunteer)"
-        description="Kegiatan yang Anda tugasi beserta tanggung jawab dan koordinator."
+        title="Kegiatan Komunitas"
+        description="Kegiatan komunitas yang sudah dipublikasikan pengelola, terbaru lebih dulu."
       />
 
       {loading ? (
         <div className="h-32 animate-pulse rounded-card bg-white" />
       ) : sorted.length === 0 ? (
         <EmptyState
-          title="Belum ada kegiatan yang ditugaskan"
-          description="Penugasan ditetapkan admin atau pengelola kegiatan. Jika belum ada, tunggu penugasan berikutnya atau hubungi koordinator."
+          title="Belum ada kegiatan komunitas"
+          description="Kegiatan akan muncul di sini setelah pengelola mempublikasikannya."
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

@@ -1,6 +1,7 @@
 'use client';
 
 import { ClipboardCheck, History } from 'lucide-react';
+import { Badge } from '@/shared/components/ui/badge';
 import { Card, SectionTitle } from '@/shared/components/ui/card';
 import { EmptyState } from '@/shared/components/ui/empty-state';
 import { Table, TBody, TD, TH, THead, TR } from '@/shared/components/ui/table';
@@ -14,7 +15,7 @@ export function VolunteerAttendancePage() {
     <div className="space-y-6">
       <SectionTitle
         title="Riwayat Kehadiran"
-        description="Rekap kehadiran volunteer dari log shift dan kegiatan operasional."
+        description="Rekap shift piket Anda dan presensi E-Tiket kegiatan komunitas."
       />
 
       {loading ? (
@@ -23,13 +24,14 @@ export function VolunteerAttendancePage() {
         <EmptyState
           icon={<History aria-hidden />}
           title="Belum ada catatan kehadiran"
-          description="Kehadiran tercatat ketika shift piket atau E-Tiket Anda diverifikasi pada kegiatan."
+          description="Kehadiran tercatat ketika Anda clock-in shift piket atau E-Tiket Anda diverifikasi pada kegiatan."
         />
       ) : (
         <Table>
           <THead>
             <TR>
               <TH>Kegiatan / Shift</TH>
+              <TH>Jenis</TH>
               <TH>Waktu Check-in</TH>
               <TH>Status Personel</TH>
             </TR>
@@ -40,13 +42,18 @@ export function VolunteerAttendancePage() {
                 <TD>
                   {record.title}
                   <span className="block text-xs text-ink-soft">
-                    {formatDateId(record.scannedAt)}
+                    {record.detail}
                   </span>
                 </TD>
                 <TD>
+                  <Badge tone={record.kind === 'shift' ? 'info' : 'neutral'}>
+                    {record.kind === 'shift' ? 'Shift piket' : 'Presensi kegiatan'}
+                  </Badge>
+                </TD>
+                <TD>
                   {formatDateTimeId(record.scannedAt)}
-                  <span className="block font-mono text-xs text-ink-soft">
-                    {record.scannedAt}
+                  <span className="block text-xs text-ink-soft">
+                    {formatDateId(record.scannedAt)}
                   </span>
                 </TD>
                 <TD className="capitalize">{record.personRole}</TD>
@@ -62,8 +69,8 @@ export function VolunteerAttendancePage() {
           aria-hidden
         />
         <p className="text-sm text-primary-deep">
-          Catatan kehadiran terhubung langsung dengan log shift piket volunteer
-          dan presensi kegiatan ReteMali.
+          Catatan kehadiran terhubung langsung dengan log shift piket Anda dan
+          presensi E-Tiket kegiatan ReteMali.
         </p>
       </Card>
     </div>

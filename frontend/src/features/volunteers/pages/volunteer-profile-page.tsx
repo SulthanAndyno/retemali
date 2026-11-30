@@ -10,16 +10,13 @@ import { useVolunteerPortalData } from '../hooks/use-volunteer-portal-data';
 
 export function VolunteerProfilePage() {
   const { user } = useAuth();
-  const { assignments } = useVolunteerPortalData();
+  const { myShifts, upcomingAssignments } = useVolunteerPortalData();
 
   if (!user) {
     return <p className="text-sm text-ink-soft">Memuat profil volunteer…</p>;
   }
 
   const approved = user.role === 'VOLUNTEER';
-  const approvedAssignments = assignments.filter(
-    (assignment) => assignment.approval === 'approved'
-  ).length;
 
   return (
     <div className="w-full space-y-6">
@@ -45,8 +42,8 @@ export function VolunteerProfilePage() {
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-soft">
             <ClipboardList className="h-3.5 w-3.5" aria-hidden />
-            Total penugasan aktif: {approvedAssignments} dari{' '}
-            {assignments.length} penugasan tercatat
+            {myShifts.length} shift piket • {upcomingAssignments.length} kegiatan
+            komunitas mendatang
           </p>
         </div>
       </Card>

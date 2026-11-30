@@ -30,25 +30,3 @@ export function formatDuration(totalSeconds: number): string {
   const secs = String(seconds % 60).padStart(2, '0');
   return `${hrs} : ${mins} : ${secs}`;
 }
-
-/** ISO timestamp → `HH:MM WIB`. */
-export function formatWibTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '--:-- WIB';
-
-  const time = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: 'Asia/Jakarta',
-  }).format(date);
-
-  return `${time} WIB`;
-}
-
-/** Persentase kehadiran 0–100; 0 bila belum ada peserta terdaftar. */
-export function attendancePercent(checkedIn: number, registered: number): number {
-  if (registered <= 0) return 0;
-  const percent = Math.round((checkedIn / registered) * 100);
-  return Math.min(100, Math.max(0, percent));
-}

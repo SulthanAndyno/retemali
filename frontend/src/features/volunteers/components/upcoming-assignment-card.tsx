@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin, UserCog } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { formatDateId } from '@/shared/lib/format';
@@ -29,9 +29,12 @@ export function UpcomingAssignmentCard({
         <MapPin className="h-3.5 w-3.5" aria-hidden />
         {assignment.location}
       </p>
-      <p className="text-sm text-ink">
-        <span className="font-semibold">Tanggung jawab:</span>{' '}
-        {assignment.responsibilities}
+      <p className="flex items-center gap-1.5 text-xs text-ink-soft">
+        <UserCog className="h-3.5 w-3.5" aria-hidden />
+        Fasilitator: {assignment.facilitatorName}
+      </p>
+      <p className="text-xs text-ink-soft">
+        Peserta terdaftar {assignment.registeredCount}/{assignment.quota}
       </p>
       <Link
         href="/kegiatan"
