@@ -41,13 +41,44 @@ const GALLERY_REMOTE_PATTERNS: UploadPattern[] = [
   { protocol: 'https', hostname: 'lh3.googleusercontent.com', pathname: '/d/**' },
 ];
 
-function uploadRemotePatterns(): UploadPattern[] {
-  const origins = new Set<string>([DEV_API_ORIGIN]);
+/**
+ * Origin yang dikonfigurasi lewat environment (build-time). Kosong berarti app
+ * memakai fallback API lokal (localhost:2000).
+ */
+function configuredApiOrigins(): string[] {
+  const origins: string[] = [];
 
   for (const candidate of [process.env.NEXT_PUBLIC_API_URL, process.env.API_URL]) {
     const parsed = parseOrigin(candidate);
-    if (parsed) origins.add(parsed.origin);
+    if (parsed) origins.push(parsed.origin);
   }
+
+  return origins;
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '[::1]' ||
+    hostname === '::1'
+  );
+}
+
+/**
+ * Next 16 menolak mengoptimasi gambar dari IP lokal/privat (guard SSRF), jadi
+ * semua upload akan kosong saat API berjalan di localhost. Guard itu hanya
+ * dibuka kalau origin API yang dikonfigurasi memang loopback; origin publik
+ * tetap memakai penolakan bawaan.
+ */
+function usesLocalApiOrigin(): boolean {
+  const origins = configuredApiOrigins();
+  if (origins.length === 0) return true;
+  return origins.some((origin) => isLoopbackHost(new URL(origin).hostname));
+}
+
+function uploadRemotePatterns(): UploadPattern[] {
+  const origins = new Set<string>([DEV_API_ORIGIN, ...configuredApiOrigins()]);
 
   return [...origins].map((origin) => {
     const url = new URL(origin);
@@ -69,6 +100,7 @@ const nextConfig: NextConfig = {
   // one deterministic flat layout is what the Dockerfile expects.
   outputFileTracingRoot: process.cwd(),
   images: {
+    dangerouslyAllowLocalIP: usesLocalApiOrigin(),
     remotePatterns: [...uploadRemotePatterns(), ...GALLERY_REMOTE_PATTERNS],
   },
 };

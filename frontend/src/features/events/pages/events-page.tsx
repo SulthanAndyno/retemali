@@ -9,6 +9,8 @@ import { SectionTitle } from '@/shared/components/ui/card';
 import { useEvents } from '../hooks/use-events';
 import { useAutoClose } from '../hooks/use-auto-close';
 import { PublicEventCard } from '../components/public-event-card';
+import { finishedLast } from '../lib/event-order';
+import { useAuth } from '@/features/auth';
 
 type EventFilter = 'semua' | 'gratis' | 'berbayar' | 'selesai';
 
@@ -29,6 +31,7 @@ function resolveFilter(value?: string): EventFilter {
 
 export function EventsPage({ initialFilter }: { initialFilter?: string }) {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [filter, setFilter] = useState<EventFilter>(resolveFilter(initialFilter));
   const events = useEvents();
   const autoClose = useAutoClose();
@@ -41,12 +44,14 @@ export function EventsPage({ initialFilter }: { initialFilter?: string }) {
     );
   };
 
-  const visible = events.events.filter((event) => {
-    if (filter === 'gratis') return event.feeType === 'FREE';
-    if (filter === 'berbayar') return event.feeType === 'PAID';
-    if (filter === 'selesai') return event.status === 'COMPLETED';
-    return true;
-  });
+  const visible = finishedLast(
+    events.events.filter((event) => {
+      if (filter === 'gratis') return event.feeType === 'FREE';
+      if (filter === 'berbayar') return event.feeType === 'PAID';
+      if (filter === 'selesai') return event.status === 'COMPLETED';
+      return true;
+    })
+  );
 
   return (
     <div className="space-y-6">
@@ -131,15 +136,17 @@ export function EventsPage({ initialFilter }: { initialFilter?: string }) {
         </div>
       )}
 
-      <div className="rounded-card border border-surface-soft bg-white p-4 text-center">
-        <p className="text-sm text-ink-soft">
-          Ingin ikut kegiatan? Masuk ke akun member untuk mendaftar dan
-          mendapatkan E-Tiket.
-        </p>
-        <LinkButton href="/login" size="sm" className="mt-3">
-          Masuk untuk Mendaftar
-        </LinkButton>
-      </div>
+      {!authLoading && !user ? (
+        <div className="rounded-card border border-surface-soft bg-white p-4 text-center">
+          <p className="text-sm text-ink-soft">
+            Ingin ikut kegiatan? Masuk ke akun member untuk mendaftar dan
+            mendapatkan E-Tiket.
+          </p>
+          <LinkButton href="/login" size="sm" className="mt-3">
+            Masuk untuk Mendaftar
+          </LinkButton>
+        </div>
+      ) : null}
     </div>
   );
 }

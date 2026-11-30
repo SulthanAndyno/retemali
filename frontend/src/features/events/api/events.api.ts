@@ -8,8 +8,13 @@ import type {
   EventTicket,
 } from '../types/event.types';
 
-export function getEvents(limit = 100) {
-  return get<ApiEnvelope<EventItem[]>>(`/events?limit=${limit}`);
+/** Urutan daftar kegiatan; default backend = eventDate (tanggal acara terjauh dulu). */
+export type EventSort = 'eventDate' | 'createdAt';
+
+export function getEvents(limit = 100, sortBy: EventSort = 'eventDate') {
+  return get<ApiEnvelope<EventItem[]>>(
+    `/events?limit=${limit}&sortBy=${sortBy}`
+  );
 }
 
 export function getEventById(identifier: string) {

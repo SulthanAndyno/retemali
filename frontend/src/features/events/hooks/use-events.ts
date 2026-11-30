@@ -35,7 +35,7 @@ export function useEvents(): UseEventsResult {
 
     try {
       const [response, tickets] = await Promise.all([
-        getEvents(100),
+        getEvents(100, 'createdAt'),
         user ? getMyTickets().catch(() => null) : Promise.resolve(null),
       ]);
       if (requestId !== requestIdRef.current) return;
