@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/shared/lib/api';
 import { getPublicBooks, type PublicBookSort } from '../api/books.api';
+import type { BookAgeGroup } from '../types/book.types';
 import type { CatalogBook } from '../types/catalog.types';
 
 interface UsePublicCatalogParams {
   search: string;
   category: string;
+  ageGroup: BookAgeGroup | 'ALL';
   availableOnly: boolean;
   sortBy: PublicBookSort;
   page: number;
@@ -28,19 +30,10 @@ function errorMessage(error: unknown): string {
   return 'Gagal memuat katalog buku.';
 }
 
-function sortBooks(books: CatalogBook[], sortBy: PublicBookSort) {
-  if (sortBy !== 'title-asc' && sortBy !== 'title-desc') return books;
-
-  return [...books].sort((a, b) =>
-    sortBy === 'title-asc'
-      ? a.title.localeCompare(b.title, 'id')
-      : b.title.localeCompare(a.title, 'id')
-  );
-}
-
 export function usePublicCatalog({
   search,
   category,
+  ageGroup,
   availableOnly,
   sortBy,
   page,
@@ -62,12 +55,13 @@ export function usePublicCatalog({
         page,
         search,
         category,
+        ageGroup,
         availableOnly,
         sortBy,
       });
       if (requestId !== requestIdRef.current) return;
 
-      setBooks(sortBooks(response.data ?? [], sortBy));
+      setBooks(response.data ?? []);
       setTotal(response.meta?.total ?? 0);
       setTotalPages(response.meta?.totalPages ?? 1);
     } catch (loadError) {
@@ -79,7 +73,7 @@ export function usePublicCatalog({
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [availableOnly, category, page, search, sortBy]);
+  }, [ageGroup, availableOnly, category, page, search, sortBy]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

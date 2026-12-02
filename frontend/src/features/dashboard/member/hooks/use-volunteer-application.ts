@@ -15,7 +15,7 @@ export interface VolunteerApplicationValues {
 const INITIAL_VALUES: VolunteerApplicationValues = {
   majorOrJob: '',
   institution: '',
-  division: 'Kelas Cerita',
+  division: '',
   motivation: '',
 };
 
@@ -38,7 +38,12 @@ export function useVolunteerApplication(onSuccess: () => void): UseVolunteerAppl
   );
 
   const submit = useCallback(async (): Promise<ActionResult> => {
-    if (!values.majorOrJob.trim() || !values.institution.trim() || !values.motivation.trim()) {
+    if (
+      !values.majorOrJob.trim() ||
+      !values.institution.trim() ||
+      !values.division.trim() ||
+      !values.motivation.trim()
+    ) {
       return { ok: false, message: 'Mohon lengkapi seluruh formulir' };
     }
 

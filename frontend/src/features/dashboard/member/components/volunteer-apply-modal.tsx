@@ -2,6 +2,10 @@
 
 import type { FormEvent } from 'react';
 import { Send, X } from 'lucide-react';
+import {
+  DEFAULT_VOLUNTEER_DIVISIONS,
+  useVolunteerDivisions,
+} from '@/features/volunteers';
 import type { VolunteerApplicationValues } from '../hooks/use-volunteer-application';
 
 interface VolunteerApplyModalProps {
@@ -21,6 +25,10 @@ export function VolunteerApplyModal({
   onChange,
   onSubmit,
 }: VolunteerApplyModalProps) {
+  const { activeDivisions } = useVolunteerDivisions();
+  const divisions =
+    activeDivisions.length > 0 ? activeDivisions : DEFAULT_VOLUNTEER_DIVISIONS;
+
   if (!open) return null;
 
   return (
@@ -70,11 +78,18 @@ export function VolunteerApplyModal({
               onChange={(e) => onChange('division', e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
             >
-              <option value="Kelas Cerita">Kelas Cerita &amp; Dongeng</option>
-              <option value="Teknologi IT">Teknologi IT &amp; Inventaris</option>
-              <option value="Bimbingan Baca">Bimbingan Belajar &amp; Baca</option>
-              <option value="Sirkulasi Pos">Sirkulasi &amp; Pos Jaga</option>
+              <option value="" disabled>
+                Pilih divisi…
+              </option>
+              {divisions.map((division) => (
+                <option key={division.name} value={division.name}>
+                  {division.label}
+                </option>
+              ))}
             </select>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Daftar divisi dikelola admin melalui menu Manajemen Volunteer.
+            </p>
           </div>
 
           <div>

@@ -84,6 +84,17 @@ export function DonationPage() {
             Target: <strong>{formatRupiah(summary.targetAmount)}</strong>
           </span>
         </div>
+        {!summary.loading ? (
+          <p className="text-xs text-ink-soft">
+            {summary.verifiedDonationCount === 0
+              ? 'Belum ada donasi terverifikasi yang tercatat.'
+              : `Dihitung dari ${summary.verifiedDonationCount} donasi terverifikasi${
+                  summary.verifiedWindowCapped
+                    ? ' terbaru — total sebenarnya bisa lebih besar'
+                    : ''
+                }.`}
+          </p>
+        ) : null}
         {summary.error ? (
           <div className="flex items-center justify-between gap-2 rounded-field border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger">
             <span>{summary.error}</span>

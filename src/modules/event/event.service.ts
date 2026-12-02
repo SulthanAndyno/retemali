@@ -43,6 +43,7 @@ export class EventService {
       feeType: query.feeType,
       status: query.status,
       isFeatured: query.isFeatured,
+      sortBy: query.sortBy,
       search: query.search,
     });
 

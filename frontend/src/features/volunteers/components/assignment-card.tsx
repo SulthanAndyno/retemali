@@ -27,11 +27,10 @@ export function AssignmentCard({ assignment }: { assignment: VolunteerAssignment
       </p>
       <p className="flex items-center gap-1.5 text-xs text-ink-soft">
         <UserCog className="h-3.5 w-3.5" aria-hidden />
-        Koordinator: {assignment.coordinator}
+        Fasilitator: {assignment.facilitatorName}
       </p>
-      <p className="text-sm text-ink">
-        <span className="font-semibold">Tanggung jawab:</span>{' '}
-        {assignment.responsibilities}
+      <p className="text-xs text-ink-soft">
+        Peserta terdaftar {assignment.registeredCount}/{assignment.quota}
       </p>
       <Link
         href="/kegiatan"

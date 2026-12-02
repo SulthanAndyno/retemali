@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { SectionTitle } from '@/shared/components/ui/card';
@@ -8,11 +9,20 @@ import { EmptyState } from '@/shared/components/ui/empty-state';
 import { useToast } from '@/shared/components/ui/toast';
 import { formatDateId } from '@/shared/lib/format';
 import { useAdminVolunteers } from '../hooks/use-admin-volunteers';
+import { VolunteerDivisionManager } from '../components/volunteer-division-manager';
+import { VolunteerShiftPanel } from '../components/volunteer-shift-panel';
+import { VolunteerDemoteDialog } from '../components/volunteer-demote-dialog';
+import type { AdminVolunteerApplication } from '../types/volunteers.types';
 
 export function AdminVolunteersPage() {
   const { toast } = useToast();
   const { applications, loading, error, pendingId, reload, review, demote } =
     useAdminVolunteers();
+
+  const [demoteTarget, setDemoteTarget] =
+    useState<AdminVolunteerApplication | null>(null);
+  const [demoting, setDemoting] = useState(false);
+  const [demoteError, setDemoteError] = useState<string | null>(null);
 
   const handleApprove = async (id: string) => {
     const message = await review(id, 'APPROVED');
@@ -25,21 +35,46 @@ export function AdminVolunteersPage() {
     toast(message, 'error');
   };
 
-  const handleDemote = async (userId: string, name: string) => {
-    const confirmed = window.confirm(
-      `Ubah peran ${name} dari Volunteer menjadi Anggota (MEMBER)? Akses portal volunteer akan langsung dicabut.`
-    );
-    if (!confirmed) return;
-    const message = await demote(userId, name);
-    toast(message, message.toLowerCase().includes('gagal') ? 'error' : 'success');
+  const handleDemote = (application: AdminVolunteerApplication) => {
+    setDemoteTarget(application);
+    setDemoteError(null);
+  };
+
+  const closeDemoteDialog = () => {
+    if (demoting) return;
+    setDemoteTarget(null);
+    setDemoteError(null);
+  };
+
+  const confirmDemote = async () => {
+    if (!demoteTarget) return;
+
+    setDemoting(true);
+    setDemoteError(null);
+
+    const result = await demote(demoteTarget.user.id, demoteTarget.user.name);
+    setDemoting(false);
+
+    if (!result.ok) {
+      setDemoteError(result.message);
+      toast(result.message, 'error');
+      return;
+    }
+
+    toast(result.message, 'success');
+    setDemoteTarget(null);
   };
 
   return (
     <div className="space-y-4">
       <SectionTitle
         title="Manajemen Volunteer"
-        description="Pendaftaran volunteer dan status persetujuannya."
+        description="Pendaftaran volunteer, status persetujuannya, dan pilihan divisi."
       />
+
+      <VolunteerDivisionManager />
+
+      <VolunteerShiftPanel />
 
       {error ? (
         <div className="flex items-center justify-between rounded-card border border-red-200 bg-red-50 p-3">
@@ -127,12 +162,7 @@ export function AdminVolunteersPage() {
                           size="sm"
                           variant="danger"
                           disabled={pendingId === application.user.id}
-                          onClick={() =>
-                            void handleDemote(
-                              application.user.id,
-                              application.user.name
-                            )
-                          }
+                          onClick={() => handleDemote(application)}
                         >
                           Jadikan Anggota
                         </Button>
@@ -145,6 +175,23 @@ export function AdminVolunteersPage() {
           </TBody>
         </Table>
       )}
+
+      <VolunteerDemoteDialog
+        open={Boolean(demoteTarget)}
+        target={
+          demoteTarget
+            ? {
+                name: demoteTarget.user.name,
+                email: demoteTarget.user.email,
+                division: demoteTarget.division,
+              }
+            : null
+        }
+        submitting={demoting}
+        error={demoteError}
+        onCancel={closeDemoteDialog}
+        onConfirm={() => void confirmDemote()}
+      />
     </div>
   );
 }

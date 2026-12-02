@@ -5,17 +5,23 @@ import { Badge } from '@/shared/components/ui/badge';
 import { LinkButton } from '@/shared/components/ui/button';
 import { Card, SectionTitle, StatCard } from '@/shared/components/ui/card';
 import { EmptyState } from '@/shared/components/ui/empty-state';
-import { useNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
 import { AttendanceHistoryList } from '../components/attendance-history-list';
+import { ShiftScheduleCard } from '../components/shift-schedule-card';
 import { UpcomingAssignmentCard } from '../components/upcoming-assignment-card';
 import { useVolunteerPortalData } from '../hooks/use-volunteer-portal-data';
 
 export function VolunteerHomePage() {
   const { user } = useAuth();
-  const { unreadCount } = useNotifications();
-  const { assignments, upcomingAssignments, attendance } =
-    useVolunteerPortalData();
+  const {
+    upcomingAssignments,
+    myShifts,
+    attendance,
+    completedShiftCount,
+    checkedInTicketCount,
+    participationCount,
+    loading,
+  } = useVolunteerPortalData();
 
   if (!user) {
     return <p className="text-sm text-ink-soft">Memuat profil volunteer…</p>;
@@ -45,31 +51,42 @@ export function VolunteerHomePage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
-          label="Kegiatan mendatang"
+          label="Kegiatan Komunitas Mendatang"
           value={upcomingAssignments.length}
-        />
-        <StatCard label="Total penugasan" value={assignments.length} />
-        <StatCard label="Total kehadiran" value={attendance.length} />
-        <StatCard
-          label="Notifikasi belum dibaca"
-          value={unreadCount}
-          hint="Status aplikasi, penugasan, pengingat"
+          hint="Kegiatan terpublikasi yang belum berlangsung"
         />
         <StatCard
-          label="Status volunteer"
-          value={approved ? 'Disetujui' : 'Menunggu'}
+          label="Total Shift Piket Saya"
+          value={myShifts.length}
+          hint="Sesi piket atas nama Anda"
+        />
+        <StatCard
+          label="Kehadiran & Partisipasi Saya"
+          value={participationCount}
+          hint={`${completedShiftCount} shift selesai • ${checkedInTicketCount} presensi kegiatan`}
+        />
+        <StatCard
+          label="Status Volunteer"
+          value={approved ? 'Aktif' : 'Menunggu'}
+          hint={
+            approved
+              ? 'Akses portal volunteer aktif'
+              : 'Menunggu persetujuan admin'
+          }
         />
       </div>
 
       <section>
         <SectionTitle
-          title="Tugas Mendatang"
-          description="Dua jadwal kegiatan komunitas terdekat."
+          title="Kegiatan Komunitas Mendatang"
+          description="Dua kegiatan komunitas terdekat yang sudah dipublikasikan."
         />
-        {upcoming.length === 0 ? (
+        {loading ? (
+          <div className="h-32 animate-pulse rounded-card bg-white" />
+        ) : upcoming.length === 0 ? (
           <EmptyState
-            title="Tidak ada penugasan mendatang"
-            description="Penugasan baru ditetapkan admin/manajemen kegiatan."
+            title="Belum ada kegiatan mendatang"
+            description="Kegiatan muncul di sini setelah pengelola mempublikasikannya."
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -83,10 +100,43 @@ export function VolunteerHomePage() {
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           <LinkButton href="/volunteer/jadwal" variant="secondary" size="sm">
-            Lihat Jadwal dan Tugas
+            Lihat Jadwal dan Shift
           </LinkButton>
           <LinkButton href="/volunteer/kegiatan" variant="secondary" size="sm">
-            Menu Kegiatan Saya
+            Semua Kegiatan Komunitas
+          </LinkButton>
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle
+          title="Tugas & Jadwal Piket Saya"
+          description="Sesi piket atas nama Anda: detail tugas, lokasi, jadwal, dan status verifikasi."
+        />
+        {loading ? (
+          <div className="h-32 animate-pulse rounded-card bg-white" />
+        ) : myShifts.length === 0 ? (
+          <EmptyState
+            title="Belum ada shift piket"
+            description="Shift tercatat saat Anda melakukan clock-in di meja operasional volunteer."
+          />
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {myShifts.slice(0, 2).map((shift) => (
+              <ShiftScheduleCard key={shift.id} shift={shift} />
+            ))}
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <LinkButton href="/volunteer/jadwal" variant="secondary" size="sm">
+            Semua shift piket
+          </LinkButton>
+          <LinkButton
+            href="/volunteer/operasional"
+            variant="secondary"
+            size="sm"
+          >
+            Clock-in / Clock-out
           </LinkButton>
         </div>
       </section>
@@ -94,7 +144,7 @@ export function VolunteerHomePage() {
       <section>
         <SectionTitle
           title="Riwayat Kehadiran"
-          description="Catatan kehadiran shift dan kegiatan volunteer."
+          description="Catatan shift piket Anda dan presensi E-Tiket kegiatan."
         />
         {attendance.length === 0 ? (
           <EmptyState
@@ -128,7 +178,7 @@ export function VolunteerHomePage() {
           </p>
           <p className="mt-1 text-sm text-ink-soft">
             Panduan resmi akan dibagikan pengelola saat sudah siap. Sementara
-            itu, ikuti arahan koordinator pada setiap penugasan.
+            itu, ikuti arahan koordinator pada setiap shift piket.
           </p>
         </div>
       </Card>

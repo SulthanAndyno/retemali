@@ -33,6 +33,7 @@ interface FindAllEventOptions {
   feeType?: EventFeeType;
   status?: EventStatus;
   isFeatured?: boolean;
+  sortBy?: "eventDate" | "createdAt";
   search?: string;
 }
 
@@ -251,8 +252,25 @@ export class EventRepository {
   async findAll(
     options: FindAllEventOptions,
   ): Promise<{ data: CommunityEvent[]; total: number }> {
-    const { skip, take, category, feeType, status, isFeatured, search } =
-      options;
+    const {
+      skip,
+      take,
+      category,
+      feeType,
+      status,
+      isFeatured,
+      sortBy,
+      search,
+    } = options;
+
+    const orderByMap = {
+      createdAt: [{ createdAt: "desc" as const }],
+      eventDate: [
+        { eventDate: "desc" as const },
+        { createdAt: "desc" as const },
+      ],
+    };
+    const orderBy = orderByMap[sortBy ?? "eventDate"];
 
     const where: Record<string, unknown> = {
       ...(category && { category }),
@@ -275,7 +293,7 @@ export class EventRepository {
         where,
         skip,
         take,
-        orderBy: [{ isFeatured: "desc" }, { eventDate: "asc" }],
+        orderBy,
       }),
       this.prisma.communityEvent.count({ where }),
     ]);
@@ -467,7 +485,7 @@ export class EventRepository {
 
     // 2. Guard: Pembatasan Kuota Peserta
     if (event.registeredCount >= event.quota) {
-      throw new AppError("Kuota kursi kegiatan ini sudah penuh", 400);
+      throw new AppError("Kuota kegiatan ini sudah penuh", 400);
     }
 
     const existing = await this.prisma.eventRegistration.findUnique({

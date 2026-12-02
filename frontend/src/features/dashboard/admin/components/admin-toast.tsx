@@ -7,7 +7,7 @@ interface AdminToastProps {
 
 export function AdminToast({ toasts }: AdminToastProps) {
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2" aria-live="polite">
+    <div className="fixed top-4 right-4 z-[120] flex flex-col gap-2" aria-live="polite">
       {toasts.map((toast) => (
         <div
           key={toast.id}

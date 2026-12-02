@@ -16,7 +16,7 @@ export interface UseAdminVolunteersResult {
   pendingId: string | null;
   reload: () => Promise<void>;
   review: (id: string, status: 'APPROVED' | 'REJECTED', note?: string) => Promise<string>;
-  demote: (userId: string, name: string) => Promise<string>;
+  demote: (userId: string, name: string) => Promise<{ ok: boolean; message: string }>;
 }
 
 export function useAdminVolunteers(): UseAdminVolunteersResult {
@@ -74,14 +74,20 @@ export function useAdminVolunteers(): UseAdminVolunteersResult {
     try {
       const response = await changeVolunteerRole(userId);
       await load();
-      return (
-        response.data?.note ??
-        `Peran ${name} berhasil diubah menjadi Anggota (MEMBER).`
-      );
+      return {
+        ok: true,
+        message:
+          response.data?.note ??
+          `Peran ${name} berhasil diubah menjadi Anggota (MEMBER).`,
+      };
     } catch (demoteError) {
-      return demoteError instanceof ApiError
-        ? demoteError.message
-        : 'Gagal mengubah peran volunteer.';
+      return {
+        ok: false,
+        message:
+          demoteError instanceof ApiError
+            ? demoteError.message
+            : 'Gagal mengubah peran volunteer.',
+      };
     } finally {
       setPendingId(null);
     }
