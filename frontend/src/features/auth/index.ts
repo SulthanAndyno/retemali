@@ -10,5 +10,6 @@ export { AuthProvider, useAuth } from './providers/auth-provider';
 export { LoginPage } from './pages/login-page';
 export { RegisterPage } from './pages/register-page';
 export { ForgotPasswordPage } from './pages/forgot-password-page';
+export { dashboardForRole } from './lib/route-guard';
 
 export type { Role, SafeUser, User } from './types';

@@ -26,7 +26,7 @@ export const publicMobileNav: PublicNavItem[] = [
   { label: 'Beranda', href: '/', icon: Home },
   { label: 'Katalog', href: '/katalog', icon: BookOpen },
   { label: 'Kegiatan', href: '/kegiatan', icon: CalendarDays },
-  { label: 'Dokumentasi', href: '/dokumentasi', icon: Images },
   { label: 'Donasi', href: '/donasi', icon: HeartHandshake },
+  { label: 'Dokumentasi', href: '/dokumentasi', icon: Images },
   { label: 'Portal', href: '/portal', icon: User },
 ];

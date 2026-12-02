@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: PageProps) {
       initialAgeGroup={resolveBookAgeGroup(single(params.usia))}
       initialAvailableOnly={single(params.tersedia) === '1'}
       initialSort={parseSort(single(params.urut))}
-      initialPage={Number(single(params.hal)) || 1}
+      initialPage={Math.max(1, Math.floor(Number(single(params.hal))) || 1)}
     />
   );
 }
