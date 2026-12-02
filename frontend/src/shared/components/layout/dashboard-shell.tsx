@@ -19,6 +19,14 @@ export interface DashboardShellUser {
   role: string;
 }
 
+export interface DashboardQuickAction {
+  href: string;
+  label: string;
+  ariaLabel?: string;
+  icon?: LucideIcon;
+  showLabelOnMobile?: boolean;
+}
+
 interface DashboardShellProps {
   items: DashboardNavItem[];
   mobileNav?: DashboardNavItem[];
@@ -30,6 +38,7 @@ interface DashboardShellProps {
   notificationSlot?: ReactNode;
   profileHref: string;
   profileLabel?: string;
+  quickAction?: DashboardQuickAction;
   footerText: string;
   guestAction?: boolean;
   children: ReactNode;
@@ -107,6 +116,7 @@ export function DashboardShell({
   notificationSlot,
   profileHref,
   profileLabel = 'Profil Saya',
+  quickAction,
   footerText,
   guestAction = false,
   children,
@@ -141,6 +151,14 @@ export function DashboardShell({
 
   const displayName = user?.name ?? 'Pengguna';
   const initial = displayName.charAt(0).toUpperCase();
+  const quickLink = quickAction ?? {
+    href: '/',
+    label: 'Beranda',
+    ariaLabel: 'Kembali ke beranda',
+    icon: Home,
+    showLabelOnMobile: false,
+  };
+  const QuickIcon = quickLink.icon ?? Home;
 
   return (
     <div className="min-h-dvh">
@@ -191,13 +209,19 @@ export function DashboardShell({
       >
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-surface-soft bg-white/90 px-4 backdrop-blur lg:px-6">
           <Link
-            href="/"
-            aria-label="Kembali ke beranda"
-            title="Kembali ke Beranda"
+            href={quickLink.href}
+            aria-label={quickLink.ariaLabel ?? quickLink.label}
+            title={quickLink.ariaLabel ?? quickLink.label}
             className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-field border border-surface-soft px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:border-primary/30 hover:bg-surface-blue hover:text-primary-deep focus-visible:ring-2 focus-visible:ring-primary/40 lg:h-9 lg:min-w-0 lg:px-3"
           >
-            <Home className="h-4 w-4" aria-hidden />
-            <span className="hidden lg:inline">Beranda</span>
+            <QuickIcon className="h-4 w-4" aria-hidden />
+            <span
+              className={
+                quickLink.showLabelOnMobile ? 'inline' : 'hidden lg:inline'
+              }
+            >
+              {quickLink.label}
+            </span>
           </Link>
 
           <h1 className="min-w-0 flex-1 truncate text-base font-bold text-primary-deep lg:text-lg">

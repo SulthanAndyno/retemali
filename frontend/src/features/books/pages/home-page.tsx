@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, LayoutDashboard, MapPin } from 'lucide-react';
+import { dashboardForRole, useAuth } from '@/features/auth';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button, LinkButton } from '@/shared/components/ui/button';
 import { Card, SectionTitle } from '@/shared/components/ui/card';
@@ -23,7 +24,9 @@ function formatEventDate(iso: string): string {
 }
 
 export function HomePage() {
+  const { user } = useAuth();
   const { data, loading, error, reload } = usePublicHome();
+  const dashboardHref = user ? dashboardForRole(user.role) : null;
 
   return (
     <div className="space-y-10">
@@ -46,7 +49,18 @@ export function HomePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <LinkButton href="/katalog">Jelajahi Buku</LinkButton>
+          {dashboardHref ? (
+            <LinkButton href={dashboardHref}>
+              <LayoutDashboard className="h-4 w-4" aria-hidden />
+              Ke Dashboard
+            </LinkButton>
+          ) : null}
+          <LinkButton
+            href="/katalog"
+            variant={dashboardHref ? 'secondary' : 'primary'}
+          >
+            Jelajahi Buku
+          </LinkButton>
           <LinkButton href="/kegiatan" variant="secondary">
             Lihat Kegiatan
           </LinkButton>

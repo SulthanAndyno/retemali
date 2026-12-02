@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { LayoutDashboard } from 'lucide-react';
 import { DashboardShell } from '@/shared/components/layout/dashboard-shell';
-import { useAuth, type User } from '@/features/auth';
+import { dashboardForRole, useAuth, type User } from '@/features/auth';
 import { NotificationBell } from '@/features/notifications';
 import { publicMobileNav, publicNav } from './public-nav';
 
@@ -14,11 +15,26 @@ function publicRoleLabel(role: User['role']): string {
 
 export function PublicShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
+  const dashboardHref = user ? dashboardForRole(user.role) : null;
+
+  const navItems = dashboardHref
+    ? [
+        ...publicNav,
+        { label: 'Dashboard', href: dashboardHref, icon: LayoutDashboard },
+      ]
+    : publicNav;
+
+  const mobileNavItems = dashboardHref
+    ? [
+        ...publicMobileNav,
+        { label: 'Dashboard', href: dashboardHref, icon: LayoutDashboard },
+      ]
+    : publicMobileNav;
 
   return (
     <DashboardShell
-      items={publicNav}
-      mobileNav={publicMobileNav}
+      items={navItems}
+      mobileNav={mobileNavItems}
       brandHref="/"
       titleFallback="ReteMali"
       roleLabel={user ? publicRoleLabel(user.role) : 'Pengunjung'}
@@ -27,6 +43,17 @@ export function PublicShell({ children }: { children: ReactNode }) {
       notificationSlot={<NotificationBell />}
       profileHref="/portal"
       profileLabel="Portal Saya"
+      quickAction={
+        dashboardHref
+          ? {
+              href: dashboardHref,
+              label: 'Dashboard',
+              ariaLabel: 'Kembali ke Dashboard',
+              icon: LayoutDashboard,
+              showLabelOnMobile: true,
+            }
+          : undefined
+      }
       footerText="Taman Baca ReteMali — ReteMali Web App"
       guestAction
     >

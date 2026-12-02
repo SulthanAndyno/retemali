@@ -26,12 +26,14 @@ export function DashboardBottomNav({
   const [moreOpen, setMoreOpen] = useState(false);
 
   const base = mobileNav ?? items.slice(0, 4);
-  const moreCandidates = items.filter(
-    (item) => !base.some((mobileItem) => mobileItem.href === item.href)
-  );
-  const primary =
-    moreCandidates.length > 0 ? base.slice(0, 4) : base.slice(0, 5);
-  const more = moreCandidates;
+  const itemsNotIn = (subset: DashboardNavItem[]) =>
+    items.filter(
+      (item) => !subset.some((subsetItem) => subsetItem.href === item.href)
+    );
+
+  const hasOverflow = base.length > 5 || itemsNotIn(base.slice(0, 5)).length > 0;
+  const primary = hasOverflow ? base.slice(0, 4) : base.slice(0, 5);
+  const more = hasOverflow ? [...base.slice(4), ...itemsNotIn(base)] : [];
   const moreActive = more.some((item) =>
     isActivePath(pathname, item.href, brandHref)
   );
